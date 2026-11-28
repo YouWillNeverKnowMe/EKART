@@ -20,7 +20,9 @@ namespace EKART.Repositories
         {
             var accessToken = "";
             DateTime tokenExpireTimestamp= DateTime.Today;
-            if (loginRequest.UserName.Equals("Sneha") && loginRequest.Password.Equals("12345")){
+            var validUser=Environment.GetEnvironmentVariable("APP_USERNAME");
+            var validPassword = Environment.GetEnvironmentVariable("APP_PASSWORD");
+            if (loginRequest.UserName==validUser && loginRequest.Password == validPassword){
                 var issuer = _configuration["jwt:Issuer"];
                 var audience = _configuration["jwt:Audience"];
                 var key=_configuration["jwt:Key"];

@@ -33,7 +33,7 @@ builder.Services.AddScoped<ICustomer, CustomerRepository>();
 builder.Services.AddScoped<IOrder, OrderRepository>();
 builder.Services.AddScoped<IOrderDetail, OrderDetailRepository>();
 builder.Services.AddScoped<IJwtRepository, JwtRepository>();
-builder.Services.AddDbContext<EKARTContext>(options =>options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+//builder.Services.AddDbContext<EKARTContext>(options =>options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -64,22 +64,25 @@ builder.Services.AddSwaggerGen(options=>                 //// Adding swagger gen
     
     );
 
-var jwtKey = builder.Configuration["jwt:Key"];
+var jwtKey = builder.Configuration["JWT:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException("JWT key is missing. Please set the JWT__Key environment variable.");
+}
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = true,           //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-            ValidateActor = true,            /////////////////////////////////////              ENABLING THE REQUIRED VALIDATIONS              ////////////////////////////
-            ValidateLifetime = true,         //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-            ValidateIssuerSigningKey = true, //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+            ValidateIssuer = true,
+            ValidateActor = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["jwt:Issuer"],
             ValidAudience = builder.Configuration["jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(          ///////////////////////////////////// Symmetric means the key will be used for creating the signature and also for recalculation //////////////
+            IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtKey)),
-
         };
     });
 builder.Services.AddAuthorization();       //// Adding Authorization service
